@@ -5,7 +5,18 @@ spring:
   ai:
     retry:
       max-attempts: 5
+    vectorstore:
+      pgvector:
+        initialize-schema: true
+        index-type: HNSW
+        distance-type: COSINE_DISTANCE
+        dimensions: 1024
 
   threads:
     virtual:
       enabled: true
+
+  datasource:
+    url: jdbc:postgresql://localhost:5432/postgres
+    username: postgres
+    password: postgres

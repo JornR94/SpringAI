@@ -19,3 +19,20 @@ this using RAG and a vector store.
   RAG specific stuff)
 - [Ollama Embeddings in Spring AI](https://docs.spring.io/spring-ai/reference/api/embeddings/ollama-embeddings.html)
   - More info on [Ollama Embedding models](https://ollama.com/blog/embedding-models)
+
+### Solution
+1. Add local database:
+```bash
+docker run -it --rm \
+  --name postgres \
+  -p 5432:5432 \
+  -e POSTGRES_USER=postgres \
+  -e POSTGRES_PASSWORD=postgres \
+  ankane/pgvector
+
+```
+
+2. Add VectorStore with dummy data to `MessageBookingService`
+3. Update `application.yml` with vector store and database configuration
+4. Then run something like
+```curl --get "http://localhost:8080/massage" --data-urlencode "question=With whom can I get a foot massage?" -H "Time-Zone: Europe/Amsterdam"```
