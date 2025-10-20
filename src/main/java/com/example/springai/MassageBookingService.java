@@ -24,10 +24,12 @@ public class MassageBookingService {
         conversationId = UUID.randomUUID().toString();
     }
 
-    public String askQuestion(String question) {
+    public String askQuestion(String question, String zoneId) {
+        String q = question + " (IANA-formatted zone ID: " + zoneId + ")";
         String result = chatClient
                 .prompt()
-                .user(message -> message.text(question))
+                .tools(new DateTimeTool())
+                .user(message -> message.text(q))
                 .advisors(a -> a.param(ChatMemory.CONVERSATION_ID, conversationId))
                 .call()
                 .content();

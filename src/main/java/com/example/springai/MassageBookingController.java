@@ -1,10 +1,7 @@
 package com.example.springai;
 
 import lombok.RequiredArgsConstructor;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequiredArgsConstructor
@@ -14,8 +11,11 @@ public class MassageBookingController {
     private final MassageBookingService massageBookingService;
 
     @GetMapping
-    public String askQuestion(@RequestParam String question) {
+    public String askQuestion(
+            @RequestParam String question,
+            @RequestHeader(value = "Time-Zone") String timeZoneHeader
+    ) {
         IO.println("MassageBookingController GET with question: %s".formatted(question));
-        return massageBookingService.askQuestion(question);
+        return massageBookingService.askQuestion(question, timeZoneHeader.trim());
     }
 }
