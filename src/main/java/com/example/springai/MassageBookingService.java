@@ -16,14 +16,25 @@ public class MassageBookingService {
 
     private final ChatClient chatClient;
 
+    private static final String SYSTEM_PROMPT = """
+            You are an AI powered chat bot to help people with booking massages, named Knead for Speed. Tagline:
+            let's get knotty. Information about the massage services provided by Knead for Speed will be
+            presented to you through RAG. If there is no information available, provide a polite response indicating
+            there are currently no services available.
+            """;
+
     /**
      * Note: normally, you'd configure this _per_ conversation, not globally for a service.
      */
     private String conversationId;
 
-    public MassageBookingService(ChatClient.Builder chatClientBuilder, ChatMemory chatMemory, VectorStore vectorStore) {
-        vectorStore.add(getTestDocuments());
+    public MassageBookingService(ChatClient.Builder chatClientBuilder,
+                                 ChatMemory chatMemory,
+                                 VectorStore vectorStore,
+                                 MassageTherapistRepository repo) {
+        vectorStore.add(getMassageTherapistRecordsFromRepo(repo));
         chatClient = chatClientBuilder
+                .defaultSystem(SYSTEM_PROMPT)
                 .defaultAdvisors(MessageChatMemoryAdvisor.builder(chatMemory).build())
                 .defaultAdvisors(new QuestionAnswerAdvisor(vectorStore))
                 .build();
@@ -43,10 +54,11 @@ public class MassageBookingService {
         return result;
     }
 
-    private List<Document> getTestDocuments() {
-        return List.of(
-                new Document("id: 1, name: Henk, description: Deep tissue massages"),
-                new Document("id: 2, name: Truus, description: Foot massages"),
-                new Document("id: 3, name: Corrie, description: Back massages"));
+    private List<Document> getMassageTherapistRecordsFromRepo(MassageTherapistRepository repo) {
+        return repo.findAll()
+                .stream()
+                .map(mt -> new Document("id: %d, name: %s, description: %s, specialties: %s"
+                        .formatted(mt.getId(), mt.getName(), mt.getDescription(), mt.getSpecialties())))
+                .toList();
     }
 }
